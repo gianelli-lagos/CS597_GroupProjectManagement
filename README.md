@@ -7,6 +7,8 @@ Problem: We believe group work can get really complex, and there isn't usually a
 Solution: We believe a tool that can easily capture records for projects, reduce conflicts, make grading and peer evaluation more fair would be great. It could also give students and professors an accurate history of everything that happened for that project and it could improve the experience. 
 
 Task 1: Assign an owner to a project task
+
 Task 2: Find Group Member contribution history
+
 Task 3: Catch up on project discussions and decisions
 
