@@ -1,0 +1,11 @@
+@import "tailwindcss";
+
+@theme {
+  --font-sans: "Inter", system-ui, sans-serif;
+  --color-ink: #1f2430;
+  --color-paper: #f6f7f9;
+  --color-brand: #3b4cca;
+}
+
+body { @apply bg-paper text-ink font-sans antialiased; }
+.react-flow__attribution { display: none; }
