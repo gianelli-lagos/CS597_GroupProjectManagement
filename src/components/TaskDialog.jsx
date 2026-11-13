@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import { useStore } from "../store.js";
+import { AvatarStack } from "./Avatar.jsx";
 import { STATUSES, EFFORTS } from "../data.js";
 
 export default function TaskDialog({ taskId, onClose }) {
@@ -47,6 +48,7 @@ export default function TaskDialog({ taskId, onClose }) {
             <input className={field} value={task.due} onChange={(e) => updateTask(task.id, { due: e.target.value })} />
           </label>
           <label className="text-sm"><span className="mb-1 block text-slate-500">Owner</span>
+            {task.owners.length > 0 && <span className="mb-2 block"><AvatarStack members={members.filter((m) => task.owners.includes(m.id))} size={28} /></span>}
             <select className={field} value={ownerValue} onChange={(e) => onOwner(e.target.value)}>
               <option value="">No owner</option>
               {multi && <option value="all">All members</option>}

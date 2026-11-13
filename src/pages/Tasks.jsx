@@ -4,12 +4,13 @@ import { ReactFlow, Background, Controls, Handle, Position, MarkerType } from "@
 import "@xyflow/react/dist/style.css";
 import { useStore, memberName } from "../store.js";
 import EffortBadge from "../components/EffortBadge.jsx";
-import StatusBadge from "../components/StatusBadge.jsx";
+import { AvatarStack } from "../components/Avatar.jsx";
+import TaskStatus from "../components/TaskStatus.jsx";
 import TaskDialog from "../components/TaskDialog.jsx";
 import AddTaskDialog from "../components/AddTaskDialog.jsx";
 
 function TaskNode({ data }) {
-  const { task, ownerText } = data;
+  const { task, ownerText, ownerMembers } = data;
   const unowned = task.owners.length === 0;
   return (
     <div className={`relative w-64 cursor-pointer rounded-xl border bg-white p-4 shadow-sm transition hover:shadow-md ${unowned ? "border-amber-400" : "border-slate-200"}`}>
@@ -17,13 +18,18 @@ function TaskNode({ data }) {
       <Handle type="target" position={Position.Left} className="!bg-slate-400" />
       <div className="flex items-start justify-between gap-2">
         <h3 className="text-sm font-semibold leading-snug">{task.title}</h3>
-        <StatusBadge status={task.status} />
+        <TaskStatus status={task.status} />
       </div>
       <p className="mt-2 text-xs text-slate-500">Due {task.due}</p>
       <div className="mt-0.5"><EffortBadge effort={task.effort} /></div>
-      <p className={`mt-0.5 text-xs ${unowned ? "font-medium text-amber-700" : "text-slate-500"}`}>
-        {unowned ? "No owner, needs someone" : `Owner: ${ownerText}`}
-      </p>
+      {unowned ? (
+        <p className="mt-0.5 text-xs font-medium text-amber-700">No owner, needs someone</p>
+      ) : (
+        <div className="mt-1.5 flex items-center gap-2">
+          <AvatarStack members={ownerMembers} size={24} />
+          <span className="text-xs text-slate-500">{ownerText}</span>
+        </div>
+      )}
       <Handle type="source" position={Position.Right} className="!bg-slate-400" />
     </div>
   );
@@ -43,7 +49,7 @@ export default function Tasks() {
   const nodes = useMemo(
     () => tasks.map((t) => ({
       id: t.id, type: "task", position: t.pos, draggable: false,
-      data: { task: t, ownerText: t.owners.length === members.length ? "Everyone" : t.owners.map((o) => memberName(members, o)).join(", ") },
+      data: { task: t, ownerMembers: members.filter((m) => t.owners.includes(m.id)), ownerText: t.owners.length === members.length ? "Everyone" : t.owners.map((o) => memberName(members, o)).join(", ") },
     })),
     [tasks, members]
   );

@@ -1,0 +1,13 @@
+/* shared height and chevron for filter and form controls */
+.contrib-control { height: 2.5rem; line-height: 1.25rem; }
+select.contrib-control {
+  appearance: none;
+  -webkit-appearance: none;
+  padding-right: 2.25rem;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20' fill='none' stroke='%2364748b' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m5 7.5 5 5 5-5'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 0.75rem center;
+  background-size: 1rem 1rem;
+}
+input[type="date"].contrib-control { padding-right: 0.75rem; }
+input[type="date"].contrib-control::-webkit-calendar-picker-indicator { opacity: 0.55; cursor: pointer; }

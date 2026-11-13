@@ -1,7 +1,8 @@
 import { Link } from "react-router-dom";
 import { useStore } from "../store.js";
 import { EFFORT_POINTS } from "../data.js";
-import StatusBadge from "../components/StatusBadge.jsx";
+import { Avatar } from "../components/Avatar.jsx";
+import TaskStatus from "../components/TaskStatus.jsx";
 import EffortBadge from "../components/EffortBadge.jsx";
 
 export default function Home() {
@@ -73,7 +74,7 @@ export default function Home() {
                 <Link key={t.id} to="/tasks" state={{ openId: t.id }} className="rounded-xl border border-slate-200 bg-white p-4 shadow-sm hover:border-brand">
                   <div className="flex items-start justify-between gap-3">
                     <h3 className="font-medium">{t.title}</h3>
-                    <StatusBadge status={t.status} />
+                    <TaskStatus status={t.status} />
                   </div>
                   <p className="mt-1 text-sm text-slate-500">Due {t.due}</p>
                   <div className="mt-1"><EffortBadge effort={t.effort} /></div>
@@ -90,7 +91,7 @@ export default function Home() {
             {workload.map((w) => (
               <li key={w.id} className="rounded-xl border border-slate-200 bg-white p-4">
                 <div className="flex items-center gap-3">
-                  <span className="grid size-9 place-items-center rounded-full bg-slate-200 text-sm font-semibold text-slate-600">{w.name[0]}</span>
+                  <Avatar member={w} size={36} />
                   <div className="min-w-0 flex-1">
                     <p className="text-sm font-medium">{w.name}{w.id === currentUserId && <span className="font-normal text-slate-400"> (you)</span>}</p>
                     <a href={`mailto:${w.email}`} className="block truncate text-xs text-brand hover:underline">{w.email}</a>
