@@ -8,4 +8,16 @@
 }
 
 body { @apply bg-paper text-ink font-sans antialiased; }
+/* dotted page background */
+body::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background-image: radial-gradient(circle, #cdd2da 1px, transparent 1.2px);
+  background-size: 24px 24px;
+  -webkit-mask-image: linear-gradient(to right, #000 0, rgba(0, 0, 0, 0.2) 24%, rgba(0, 0, 0, 0.2) 76%, #000 100%);
+  mask-image: linear-gradient(to right, #000 0, rgba(0, 0, 0, 0.2) 24%, rgba(0, 0, 0, 0.2) 76%, #000 100%);
+}
 .react-flow__attribution { display: none; }
