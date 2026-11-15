@@ -21,7 +21,9 @@ export default function RecordsHome() {
       <nav className="record-tabs" aria-label="Record categories">
         <Link className="record-tab" to="/records/meeting-notes">Meeting Notes</Link>
         <Link className="record-tab" to="/records/discussions">Discussions</Link>
-        <span className="record-tab record-tab-future">Decisions</span>
+        <Link className="record-tab" to="/records/decisions">
+          Decisions
+        </Link>
       </nav>
 
       <section className="records-dashboard" aria-label="Records dashboard">
