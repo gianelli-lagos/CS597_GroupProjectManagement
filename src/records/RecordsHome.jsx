@@ -1,9 +1,8 @@
 import { Link } from "react-router-dom";
 import { useRecords } from "./recordsState.jsx";
-import { meetingNotes } from "./meetingNotes.js";
 
 export default function RecordsHome() {
-  const { discussions } = useRecords();
+  const { discussions, meetingNotes } = useRecords();
   const unread = discussions.filter((discussion) => discussion.unread).length;
   const followUp = discussions.filter((discussion) => discussion.status === "Needs follow-up").length;
   const latestMeeting = meetingNotes[meetingNotes.length - 1];

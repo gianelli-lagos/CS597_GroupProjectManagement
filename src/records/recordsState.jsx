@@ -1,9 +1,11 @@
 import { createContext, useContext, useState } from "react";
 import { discussions as seedDiscussions } from "./discussions.js";
 import { decisions as seedDecisions } from "./decisions.js";
+import { meetingNotes as seedMeetingNotes } from "./meetingNotes.js";
 
 const RecordsContext = createContext(null);
 const cloneSeed = () => seedDiscussions.map((discussion) => ({ ...discussion, messages: discussion.messages.map((message) => ({ ...message })) }));
+const cloneMeetingNotes = () => seedMeetingNotes.map((meeting) => ({ ...meeting, notes: [...meeting.notes] }));
 
 export function RecordsProvider({ children }) {
   const [discussions, setDiscussions] = useState(cloneSeed);
@@ -16,7 +18,9 @@ export function RecordsProvider({ children }) {
   const addDiscussion = (discussion) => setDiscussions((current) => [discussion, ...current]);
   const [decisions, setDecisions] = useState(seedDecisions);
   const addDecision = (decision) => setDecisions((current) => [decision, ...current]);
-  return <RecordsContext.Provider value={{ discussions, addMessage, markRead, updateStatus, togglePin, editMessage, deleteMessage, addDiscussion, decisions, addDecision }}>{children}</RecordsContext.Provider>;
+  const [meetingNotes, setMeetingNotes] = useState(cloneMeetingNotes);
+  const addMeetingNote = (meeting) => setMeetingNotes((current) => [meeting, ...current]);
+  return <RecordsContext.Provider value={{ discussions, addMessage, markRead, updateStatus, togglePin, editMessage, deleteMessage, addDiscussion, decisions, addDecision, meetingNotes, addMeetingNote }}>{children}</RecordsContext.Provider>;
 }
 
 export function useRecords() {
