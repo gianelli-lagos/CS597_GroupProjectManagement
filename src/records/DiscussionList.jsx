@@ -39,7 +39,7 @@ export default function DiscussionList() {
           <div className="discussion-main">
             <div className="discussion-title-row"><h2>{discussion.title}</h2>{discussion.unread && <span className="unread-dot" aria-label="Unread" />}</div>
             <p>{discussion.preview}</p>
-            <div className="discussion-meta"><span>{discussion.author}</span><span>•</span><span>{discussion.date} at {discussion.time}</span><span className="discussion-tag bg-slate-100 text-slate-700">{discussion.status}</span>{discussion.tags.map((tag) => <span key={tag} className={`discussion-tag ${tagClass(tag)}`}>{tag}</span>)}</div>
+            <div className="discussion-meta"><span>{discussion.author}</span><span>•</span><span>{discussion.date} at {discussion.time}</span><span className="discussion-tag bg-slate-100 text-slate-700">{discussion.status}</span>{discussion.tags.filter((tag) => tag !== "Needs follow-up").map((tag) => <span key={tag} className={`discussion-tag ${tagClass(tag)}`}>{tag}</span>)}</div>
           </div>
           <span className="discussion-arrow" aria-hidden="true">→</span>
         </Link>)}

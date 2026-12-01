@@ -11,6 +11,7 @@ export function RecordsProvider({ children }) {
   const [discussions, setDiscussions] = useState(cloneSeed);
   const addMessage = (discussionId, message) => setDiscussions((current) => current.map((discussion) => discussion.id === discussionId ? { ...discussion, messages: [...discussion.messages, message], preview: message.text, unread: false } : discussion));
   const markRead = (discussionId) => setDiscussions((current) => current.map((discussion) => discussion.id === discussionId && discussion.unread ? { ...discussion, unread: false } : discussion));
+  const markUnread = (discussionId) => setDiscussions((current) => current.map((discussion) => discussion.id === discussionId ? { ...discussion, unread: true } : discussion));
   const updateStatus = (discussionId, status) => setDiscussions((current) => current.map((discussion) => discussion.id === discussionId ? { ...discussion, status } : discussion));
   const togglePin = (discussionId, messageId) => setDiscussions((current) => current.map((discussion) => discussion.id === discussionId ? { ...discussion, messages: discussion.messages.map((message) => message.id === messageId ? { ...message, pinned: !message.pinned } : message) } : discussion));
   const editMessage = (discussionId, messageId, text) => setDiscussions((current) => current.map((discussion) => discussion.id === discussionId ? { ...discussion, messages: discussion.messages.map((message) => message.id === messageId ? { ...message, text, edited: true } : message) } : discussion));
@@ -20,7 +21,7 @@ export function RecordsProvider({ children }) {
   const addDecision = (decision) => setDecisions((current) => [decision, ...current]);
   const [meetingNotes, setMeetingNotes] = useState(cloneMeetingNotes);
   const addMeetingNote = (meeting) => setMeetingNotes((current) => [meeting, ...current]);
-  return <RecordsContext.Provider value={{ discussions, addMessage, markRead, updateStatus, togglePin, editMessage, deleteMessage, addDiscussion, decisions, addDecision, meetingNotes, addMeetingNote }}>{children}</RecordsContext.Provider>;
+  return <RecordsContext.Provider value={{ discussions, addMessage, markRead, markUnread, updateStatus, togglePin, editMessage, deleteMessage, addDiscussion, decisions, addDecision, meetingNotes, addMeetingNote }}>{children}</RecordsContext.Provider>;
 }
 
 export function useRecords() {
