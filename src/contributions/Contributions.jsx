@@ -11,6 +11,7 @@ export default function Contributions() {
     <Routes>
       <Route index element={<ContributionsHome />} />
       <Route path="add" element={<AddContribution />} />
+      <Route path="edit/:id" element={<AddContribution />} />
       <Route path="history" element={<ContributionHistory />} />
       <Route path="summary" element={<ContributionSummary />} />
     </Routes>

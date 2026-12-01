@@ -22,6 +22,12 @@ export const useStore = create(
       addContribution: (contribution) =>
         set((s) => ({ contributions: [...s.contributions, contribution] })),
 
+      updateContribution: (id, patch) =>
+        set((s) => ({ contributions: s.contributions.map((c) => c.id === id ? { ...c, ...patch } : c) })),
+
+      deleteContribution: (id) =>
+        set((s) => ({ contributions: s.contributions.filter((c) => c.id !== id) })),
+
       reset: () => set({ tasks: seedTasks, contributions: seedContributions }),
     }),
     { name: "teamledger-store-v2" }
