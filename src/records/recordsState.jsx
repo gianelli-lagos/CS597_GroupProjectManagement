@@ -18,9 +18,11 @@ export function RecordsProvider({ children }) {
   const addDiscussion = (discussion) => setDiscussions((current) => [discussion, ...current]);
   const [decisions, setDecisions] = useState(seedDecisions);
   const addDecision = (decision) => setDecisions((current) => [decision, ...current]);
+  const updateDecision = (id, changes) => setDecisions((current) => current.map((decision) => decision.id === id ? { ...decision, ...changes } : decision));
+  const deleteDecision = (id) => setDecisions((current) => current.filter((decision) => decision.id !== id));
   const [meetingNotes, setMeetingNotes] = useState(cloneMeetingNotes);
   const addMeetingNote = (meeting) => setMeetingNotes((current) => [meeting, ...current]);
-  return <RecordsContext.Provider value={{ discussions, addMessage, markRead, updateStatus, togglePin, editMessage, deleteMessage, addDiscussion, decisions, addDecision, meetingNotes, addMeetingNote }}>{children}</RecordsContext.Provider>;
+  return <RecordsContext.Provider value={{ discussions, addMessage, markRead, updateStatus, togglePin, editMessage, deleteMessage, addDiscussion, decisions, addDecision, updateDecision, deleteDecision, meetingNotes, addMeetingNote }}>{children}</RecordsContext.Provider>;
 }
 
 export function useRecords() {

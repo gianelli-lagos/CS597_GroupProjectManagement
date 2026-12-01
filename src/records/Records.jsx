@@ -7,13 +7,12 @@ import NewDiscussion from "./NewDiscussion.jsx";
 import MeetingNotes from "./MeetingNotes.jsx";
 import MeetingNoteDetail from "./MeetingNoteDetail.jsx";
 import NewMeetingNote from "./NewMeetingNote.jsx";
-import { RecordsProvider } from "./recordsState.jsx";
 import Decisions from "./Decisions.jsx";
 import NewDecision from "./NewDecision.jsx";
 
 export default function Records() {
   return (
-    <RecordsProvider><Routes>
+    <Routes>
         <Route index element={<RecordsHome />} />
         <Route path="discussions" element={<DiscussionList />} />
         <Route path="discussions/new" element={<NewDiscussion />} />
@@ -23,6 +22,7 @@ export default function Records() {
         <Route path="meeting-notes/:id" element={<MeetingNoteDetail />} />
         <Route path="decisions" element={<Decisions />} />
         <Route path="decisions/new" element={<NewDecision />} />
-      </Routes></RecordsProvider>
+        <Route path="decisions/:id/edit" element={<NewDecision />} />
+      </Routes>
   );
 }

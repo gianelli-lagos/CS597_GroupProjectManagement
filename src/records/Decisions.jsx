@@ -1,11 +1,34 @@
-import { useMemo, useState } from "react";
-import { Link } from "react-router-dom";
+import { useEffect, useMemo, useState } from "react";
+import { Link, useLocation, useNavigate } from "react-router-dom";
 import { useRecords } from "./recordsState.jsx";
 import { useStore } from "../store.js";
 
 export default function Decisions() {
-  const { decisions } = useRecords();
+  const { decisions, addDecision, deleteDecision } = useRecords();
   const tasks = useStore((state) => state.tasks);
+  const location = useLocation();
+  const navigate = useNavigate();
+  const [flash, setFlash] = useState(location.state?.flash ?? null);
+  const [highlightId, setHighlightId] = useState(location.state?.highlightId ?? null);
+  const [deleted, setDeleted] = useState(null);
+
+  useEffect(() => {
+    if (location.state?.flash) navigate(location.pathname, { replace: true, state: null });
+  }, []);
+
+  const remove = (decision) => {
+    deleteDecision(decision.id);
+    setDeleted(decision);
+    setHighlightId(null);
+    setFlash(`Deleted "${decision.title}".`);
+  };
+
+  const undoDelete = () => {
+    addDecision(deleted);
+    setHighlightId(deleted.id);
+    setFlash(`Restored "${deleted.title}".`);
+    setDeleted(null);
+  };
 
   const [search, setSearch] = useState("");
   const [taskFilter, setTaskFilter] = useState("");
@@ -84,6 +107,16 @@ export default function Decisions() {
         </select>
       </div>
 
+      {flash && (
+        <div className="decision-flash" role="status">
+          <span>✓ {flash}</span>
+          <span>
+            {deleted && <button type="button" onClick={undoDelete}>Undo</button>}{" "}
+            <button type="button" aria-label="Dismiss" onClick={() => { setFlash(null); setDeleted(null); }}>✕</button>
+          </span>
+        </div>
+      )}
+
       <div className="decisions-count">
         {filteredDecisions.length} of {decisions.length} decisions
       </div>
@@ -96,7 +129,7 @@ export default function Decisions() {
             );
 
             return (
-              <article className="decision-card" key={decision.id}>
+              <article className={`decision-card${decision.id === highlightId ? " decision-card-new" : ""}`} key={decision.id}>
                 <div className="decision-content">
                   <p className="decision-date">
                     {new Date(`${decision.date}T12:00:00`).toLocaleDateString(
@@ -118,9 +151,9 @@ export default function Decisions() {
 
                   <div className="decision-meta">
                     {linkedTask ? (
-                      <span className="decision-task">
-                        Linked task: {linkedTask.title}
-                      </span>
+                      <Link className="decision-task" to="/tasks" state={{ openId: linkedTask.id }}>
+                        Linked task: {linkedTask.title} →
+                      </Link>
                     ) : (
                       <span className="decision-no-task">
                         No linked task
@@ -128,13 +161,28 @@ export default function Decisions() {
                     )}
                   </div>
                 </div>
+                <div className="decision-actions">
+                  <Link to={`/records/decisions/${decision.id}/edit`}>Edit</Link>
+                  <button type="button" onClick={() => remove(decision)}>Delete</button>
+                </div>
               </article>
             );
           })
         ) : (
           <div className="decisions-empty">
-            <h2>No decisions found</h2>
-            <p>Try changing your search or filters.</p>
+            {decisions.length === 0 ? (
+              <>
+                <h2>No decisions recorded yet</h2>
+                <p>When your group makes a decision, add it here so everyone can find it later.</p>
+                <Link className="new-decision-button" to="/records/decisions/new">+ Add Decision</Link>
+              </>
+            ) : (
+              <>
+                <h2>No decisions match {search.trim() ? `"${search.trim()}"` : "this filter"}{taskFilter && search.trim() ? " for this task" : ""}</h2>
+                <p>Check the spelling, try fewer words, or show all decisions again.</p>
+                <button type="button" className="new-decision-button" onClick={() => { setSearch(""); setTaskFilter(""); }}>Clear search and filters</button>
+              </>
+            )}
           </div>
         )}
       </div>

@@ -69,3 +69,18 @@
   .decisions-heading-actions { align-items: flex-start; flex-direction: column; }
   .decisions-toolbar { grid-template-columns: 1fr; }
 }
+
+.decision-flash { display: flex; align-items: center; justify-content: space-between; gap: 1rem; margin-bottom: 1rem; border: 1px solid #a7f3d0; border-radius: .7rem; background: #ecfdf5; padding: .7rem 1rem; color: #065f46; font-size: .9rem; font-weight: 500; }
+.decision-flash button { border: 0; background: none; color: #065f46; font-weight: 700; cursor: pointer; text-decoration: underline; }
+.decision-card-new { border-color: #34d399; box-shadow: 0 0 0 3px rgb(52 211 153 / .25); }
+.decision-actions { display: flex; gap: .5rem; }
+.decision-actions a, .decision-actions button { border: 1px solid #cbd5e1; border-radius: .45rem; background: white; padding: .35rem .7rem; color: #334155; font-size: .8rem; text-decoration: none; cursor: pointer; }
+.decision-actions button { border-color: #fecaca; color: #b91c1c; }
+a.decision-task { text-decoration: none; color: #1d4ed8; }
+a.decision-task:hover { text-decoration: underline; }
+.discussion-form label .required-mark { color: #b91c1c; font-weight: 700; }
+.form-hint { margin: .25rem 0 0; color: #b45309; font-size: .82rem; }
+.form-actions { display: flex; align-items: center; gap: .75rem; }
+.form-cancel { border: 1px solid #cbd5e1; border-radius: .5rem; padding: .55rem 1rem; color: #334155; text-decoration: none; }
+.discussion-form label .label-text { color: #334155; font-weight: 600; }
+.decisions-empty .new-decision-button { display: inline-block; margin-top: 1rem; border: 0; cursor: pointer; }
