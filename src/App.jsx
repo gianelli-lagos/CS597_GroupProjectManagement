@@ -3,6 +3,7 @@ import Home from "./pages/Home.jsx";
 import Tasks from "./pages/Tasks.jsx";
 import Contributions from "./contributions/Contributions.jsx";
 import Records from "./records/Records.jsx";
+import { RecordsProvider } from "./records/recordsState.jsx";
 import { useStore } from "./store.js";
 
 const links = [
@@ -37,12 +38,12 @@ export default function App() {
         </div>
       </header>
       <main className="mx-auto max-w-6xl px-6 py-8">
-        <Routes>
+        <RecordsProvider><Routes>
           <Route path="/" element={<Home />} />
           <Route path="/tasks" element={<Tasks />} />
           <Route path="/contributions/*" element={<Contributions />} />
           <Route path="/records/*" element={<Records />} />
-        </Routes>
+        </Routes></RecordsProvider>
       </main>
     </div>
   );

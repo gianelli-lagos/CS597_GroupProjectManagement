@@ -1,38 +1,49 @@
 import { useState } from "react";
-import { Link, useNavigate } from "react-router-dom";
+import { Link, useNavigate, useParams } from "react-router-dom";
 import { useRecords } from "./recordsState.jsx";
 import { useStore } from "../store.js";
 
 export default function NewDecision() {
   const navigate = useNavigate();
-  const { addDecision } = useRecords();
+  const { id: editId } = useParams();
+  const { decisions, addDecision, updateDecision } = useRecords();
   const tasks = useStore((state) => state.tasks);
+  const existing = decisions.find((decision) => decision.id === editId);
 
-  const [title, setTitle] = useState("");
+  const [title, setTitle] = useState(existing?.title ?? "");
   const [date, setDate] = useState(
-    new Date().toLocaleDateString("en-CA")
+    existing?.date ?? new Date().toLocaleDateString("en-CA")
   );
-  const [outcome, setOutcome] = useState("");
-  const [details, setDetails] = useState("");
-  const [taskId, setTaskId] = useState("");
+  const [outcome, setOutcome] = useState(existing?.outcome ?? "");
+  const [details, setDetails] = useState(existing?.details ?? "");
+  const [taskId, setTaskId] = useState(existing?.linkedTaskId ?? "");
+
+  const missing = [
+    !title.trim() && "decision title",
+    !date && "date",
+    !outcome.trim() && "final decision",
+  ].filter(Boolean);
 
   const submit = (event) => {
     event.preventDefault();
 
-    if (!title.trim() || !outcome.trim() || !date) return;
+    if (missing.length) return;
 
-    const id = `decision-${Date.now()}`;
-
-    addDecision({
-      id,
+    const fields = {
       date,
       title: title.trim(),
       outcome: outcome.trim(),
       details: details.trim(),
       linkedTaskId: taskId,
-    });
+    };
+    const id = existing ? existing.id : `decision-${Date.now()}`;
 
-    navigate("/records/decisions");
+    if (existing) updateDecision(id, fields);
+    else addDecision({ id, ...fields });
+
+    navigate("/records/decisions", {
+      state: { flash: `${existing ? "Updated" : "Added"} "${fields.title}".`, highlightId: id },
+    });
   };
 
   return (
@@ -41,7 +52,7 @@ export default function NewDecision() {
         ← Back to decisions
       </Link>
 
-      <h1>New decision</h1>
+      <h1>{existing ? "Edit decision" : "New decision"}</h1>
 
       <p className="records-subtitle">
         Record a decision made by your project group.
@@ -49,7 +60,7 @@ export default function NewDecision() {
 
       <form className="discussion-form" onSubmit={submit}>
         <label>
-          Decision title
+          <span className="label-text">Decision title <span className="required-mark">*</span></span>
           <input
             value={title}
             onChange={(event) => setTitle(event.target.value)}
@@ -59,7 +70,7 @@ export default function NewDecision() {
         </label>
 
         <label>
-          Date
+          <span className="label-text">Date <span className="required-mark">*</span></span>
           <input
             type="date"
             value={date}
@@ -68,7 +79,7 @@ export default function NewDecision() {
         </label>
 
         <label>
-          Final decision
+          <span className="label-text">Final decision <span className="required-mark">*</span></span>
           <textarea
             value={outcome}
             onChange={(event) => setOutcome(event.target.value)}
@@ -104,12 +115,17 @@ export default function NewDecision() {
           </select>
         </label>
 
-        <button
-          disabled={!title.trim() || !outcome.trim() || !date}
-          type="submit"
-        >
-          Add Decision
-        </button>
+        <div className="form-actions">
+          <button disabled={missing.length > 0} type="submit">
+            {existing ? "Save changes" : "Add Decision"}
+          </button>
+          <Link className="form-cancel" to="/records/decisions">Cancel</Link>
+        </div>
+        {missing.length > 0 && (
+          <p className="form-hint" role="status">
+            To save, fill in: {missing.join(", ")}.
+          </p>
+        )}
       </form>
     </section>
   );
