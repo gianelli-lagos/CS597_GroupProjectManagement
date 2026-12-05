@@ -1,13 +1,31 @@
 import { useState } from "react";
-import { useNavigate } from "react-router-dom";
+import { useNavigate, useParams } from "react-router-dom";
 import { useStore } from "../store.js";
+import ConfirmDialog from "../components/ConfirmDialog.jsx";
 import { Avatar } from "../components/Avatar.jsx";
 import { BackLink, GENERAL, normalizeUrl, btnPrimary, btnSecondary, field, todayISO } from "./shared.jsx";
 
 export default function AddContribution() {
-  const { members, tasks, currentUserId, addContribution } = useStore();
+  const { id } = useParams();
+  const existing = useStore((s) => s.contributions.find((c) => c.id === id));
+  return <ContributionForm key={id ?? "new"} existing={existing} missing={!!id && !existing} />;
+}
+
+function ContributionForm({ existing, missing }) {
+  const { members, tasks, currentUserId, addContribution, updateContribution } = useStore();
   const navigate = useNavigate();
-  const [form, setForm] = useState({ memberId: "", taskId: GENERAL, description: "", date: todayISO(), proofUrl: "", proofLabel: "" });
+  const [initial] = useState(() => existing ? {
+    memberId: existing.memberId, taskId: existing.taskId ?? GENERAL,
+    description: existing.description, date: existing.date,
+    proofUrl: existing.proof?.url ?? "", proofLabel: existing.proof?.label ?? "",
+  } : { memberId: "", taskId: GENERAL, description: "", date: todayISO(), proofUrl: "", proofLabel: "" });
+  const [form, setForm] = useState(initial);
+  const [discardOpen, setDiscardOpen] = useState(false);
+  const destination = existing ? `/contributions/history?entry=${encodeURIComponent(existing.id)}` : "/contributions";
+  const cancel = () => {
+    if (Object.keys(initial).some((key) => initial[key] !== form[key])) setDiscardOpen(true);
+    else navigate(destination);
+  };
   const [errors, setErrors] = useState({});
   const set = (k) => (e) => setForm((f) => ({ ...f, [k]: e.target.value }));
 
@@ -21,25 +39,34 @@ export default function AddContribution() {
     if (proofUrl === null) errs.proofUrl = "Enter a valid link, e.g. drive.google.com/…";
     setErrors(errs);
     if (Object.keys(errs).length) return;
-    addContribution({
-      id: `c${Date.now()}`,
+    const id = existing?.id ?? `c${Date.now()}`;
+    const contribution = {
+      id,
       memberId: form.memberId,
       taskId: form.taskId === GENERAL ? null : form.taskId,
       description: form.description.trim(),
       date: form.date,
       proof: proofUrl ? { url: proofUrl, label: form.proofLabel.trim() || "Proof link" } : null,
-    });
-    navigate("/contributions", { state: { added: members.find((m) => m.id === form.memberId).name } });
+    };
+    if (existing) {
+      updateContribution(id, contribution);
+      navigate(`/contributions/history?entry=${encodeURIComponent(id)}`, { state: { updated: true } });
+    } else {
+      addContribution(contribution);
+      navigate("/contributions", { state: { added: members.find((m) => m.id === form.memberId).name, addedId: id } });
+    }
   };
 
   const Err = ({ id }) => (errors[id] ? <p id={`${id}-err`} className="mt-1 text-xs text-red-600">{errors[id]}</p> : null);
   const props = (id) => ({ id, "aria-invalid": !!errors[id], "aria-describedby": errors[id] ? `${id}-err` : undefined });
 
+  if (missing) return <div className="grid gap-3"><BackLink /><p>Contribution not found.</p></div>;
+
   return (
     <div className="grid max-w-xl gap-6">
       <div className="grid gap-3">
-        <BackLink />
-        <h1 className="text-2xl font-semibold">Add Contribution</h1>
+        <button type="button" onClick={cancel} className={`${btnPrimary} w-fit gap-1.5 !py-1.5`}><span aria-hidden="true">←</span> Back</button>
+        <h1 className="text-2xl font-semibold">{existing ? "Edit Contribution" : "Add Contribution"}</h1>
       </div>
       <form onSubmit={submit} noValidate className="grid gap-5 rounded-xl border border-slate-200 bg-white p-6">
         <div>
@@ -85,10 +112,11 @@ export default function AddContribution() {
           </div>
         </fieldset>
         <div className="flex gap-3">
-          <button type="submit" className={btnPrimary}>+ Add</button>
-          <button type="button" onClick={() => navigate("/contributions")} className={btnSecondary}>Cancel</button>
+          <button type="submit" className={btnPrimary}>{existing ? "Save changes" : "+ Add"}</button>
+          <button type="button" onClick={cancel} className={btnSecondary}>Cancel</button>
         </div>
       </form>
+      {discardOpen && <ConfirmDialog title="Discard changes?" message="Your unsaved contribution information will be lost." confirmLabel="Discard changes" cancelLabel="Keep editing" danger onConfirm={() => navigate(destination)} onCancel={() => setDiscardOpen(false)} />}
     </div>
   );
 }

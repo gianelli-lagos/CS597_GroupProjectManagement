@@ -42,7 +42,7 @@ export default function ContributionsHome() {
 
       {state?.added && (
         <p role="status" className="rounded-lg border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm text-emerald-800">
-          Contribution added for {state.added}.
+          Contribution added for {state.added}. {state.addedId && <Link className="ml-2 font-medium underline" to={`/contributions/history?entry=${encodeURIComponent(state.addedId)}`}>View contribution</Link>}
         </p>
       )}
 
@@ -90,6 +90,11 @@ export default function ContributionsHome() {
           </table>
         </div>
       </section>
+
+      <p className="text-sm text-slate-500">
+        Contribution counts represent recorded entries, not the
+        amount of effort or quality of work.
+      </p>
 
       <div className="flex flex-wrap gap-3">
         <Link to="/contributions/history" className={btnSecondary}>View Contribution History</Link>

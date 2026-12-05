@@ -1,9 +1,10 @@
+import { Link } from "react-router-dom";
 import TaskStatus from "../components/TaskStatus.jsx";
 import { Avatar } from "../components/Avatar.jsx";
-import { LinkIcon, fmtDateLong, hostOf, taskTitle } from "./shared.jsx";
+import { btnSecondary, LinkIcon, fmtDateLong, hostOf, taskTitle } from "./shared.jsx";
 
 // history sidebar: details and proof for the selected contribution
-export default function ProofSidebar({ status, contribution, member, tasks, rows }) {
+export default function ProofSidebar({ status, contribution, member, tasks, rows, onDelete }) {
   const withProof = rows.filter((c) => c.proof?.url).length;
   return (
     <aside aria-label="Contribution proof" className="grid content-start gap-4 rounded-xl border border-slate-200 bg-white p-5 lg:sticky lg:top-6">
@@ -40,6 +41,10 @@ export default function ProofSidebar({ status, contribution, member, tasks, rows
               </dd>
             </div>
           </dl>
+          <div className="flex gap-2">
+            <Link to={`/contributions/edit/${encodeURIComponent(contribution.id)}`} className={btnSecondary}>Edit</Link>
+            <button type="button" onClick={() => onDelete(contribution.id)} className={`${btnSecondary} text-red-600 hover:bg-red-50`}>Delete</button>
+          </div>
         </>
       )}
       <p className="border-t border-slate-100 pt-3 text-xs text-slate-500">
